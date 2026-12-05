@@ -6,6 +6,10 @@ on:
     paths:
       - '.github/workflows/crow-activity.yml'
       - 'scripts/update_activity.py'
+      - 'scripts/build_profile.py'
+      - 'scripts/check_profile.py'
+      - 'assets/crow.gif'
+      - 'assets/avatar.png'
   schedule:
     - cron: '23 12 * * *'
 
@@ -25,13 +29,15 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - name: Check dashboard generator
+        run: python scripts/check_profile.py
       - name: Generate activity card
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python scripts/update_activity.py
+        run: python scripts/build_profile.py
       - name: Save activity card
         run: |
-          git add assets/activity.svg
+          git add assets/profile.svg
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
